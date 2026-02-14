@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Lab Test</title>
+</head>
+<body>
+
+<h2>Update Lab Test</h2>
+
+<form id="updateForm">
+    <label>Test Name:</label>
+    <input type="text" id="testName" required><br><br>
+
+    <label>Description:</label>
+    <input type="text" id="description" required><br><br>
+
+    <label>Cost:</label>
+    <input type="number" id="cost" required><br><br>
+
+    <label>Lower Limit:</label>
+    <input type="number" id="lowerLimit"><br><br>
+
+    <label>Upper Limit:</label>
+    <input type="number" id="upperLimit"><br><br>
+
+    <button type="button" onclick="updateLabTest()">Update</button>
+</form>
+
+<script>
+    const id = new URLSearchParams(window.location.search).get("id");
+
+    // Load existing values
+    fetch(`http://localhost:8080/api/labtests/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("testName").value = data.testName;
+            document.getElementById("description").value = data.description;
+            document.getElementById("cost").value = data.cost;
+            document.getElementById("lowerLimit").value = data.lowerLimit;
+            document.getElementById("upperLimit").value = data.upperLimit;
+        });
+
+    // Update API call
+    function updateLabTest() {
+        const request = {
+            id: id,
+            testName: document.getElementById("testName").value,
+            description: document.getElementById("description").value,
+            cost: document.getElementById("cost").value,
+            lowerLimit: document.getElementById("lowerLimit").value,
+            upperLimit: document.getElementById("upperLimit").value
+        };
+
+        fetch(`http://localhost:8080/api/labtests/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(request)
+        })
+            .then(res => res.json())
+            .then(data => {
+                alert("Updated Successfully!");
+                window.location.href = "labtests.html";
+            });
+    }
+</script>
+
+</body>
+</html>

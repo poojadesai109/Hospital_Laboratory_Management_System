@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hospital Chatbot</title>
+    <style>
+        body { font-family: Arial; background: #eef2f3; padding: 20px; }
+        #chatbox { width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        #messages { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; }
+        .msg { margin: 8px 0; padding: 8px; border-radius: 6px; }
+        .user { background: #d1e7dd; text-align: right; }
+        .bot { background: #f8d7da; }
+    </style>
+</head>
+<body>
+
+<div id="chatbox">
+    <h2>Hospital Chatbot</h2>
+
+
+    <div id="messages"></div>
+
+    <input type="text" id="input" placeholder="Ask something..." style="width:70%">
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+function send() {
+    let text = document.getElementById("input").value;
+    if (text.trim() === "") return;
+
+    let box = document.getElementById("messages");
+    box.innerHTML += `<div class='msg user'>${text}</div>`;
+
+    fetch(`/api/chat/ask?message=${text}`)
+        .then(res => res.text())
+        .then(reply => {
+            box.innerHTML += `<div class='msg bot'>${reply}</div>`;
+            box.scrollTop = box.scrollHeight;
+        });
+
+    document.getElementById("input").value = "";
+}
+</script>
+
+</body>
+</html>

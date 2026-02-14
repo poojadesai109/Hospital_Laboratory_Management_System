@@ -1,0 +1,62 @@
+[
+  {
+    "possibleDiseases": ["Common Cold", "Viral Infection"],
+    "symptoms": ["fever", "sneeze", "cough", "cold", "running nose"],
+    "recommendedTests": ["CBC", "CRP"],
+    "recommendedDoctor": "General Physician"
+  },
+  {
+    "possibleDiseases": ["Dengue Fever"],
+    "symptoms": ["fever", "body pain", "vomiting", "rash", "joint pain"],
+    "recommendedTests": ["CBC", "Dengue NS1", "Platelet Count"],
+    "recommendedDoctor": "Infectious Disease Specialist"
+  },
+  {
+    "possibleDiseases": ["Typhoid"],
+    "symptoms": ["fever", "headache", "stomach pain", "weakness"],
+    "recommendedTests": ["Widal Test", "CBC"],
+    "recommendedDoctor": "General Physician"
+  },
+  {
+    "possibleDiseases": ["Malaria"],
+    "symptoms": ["fever", "chills", "sweating", "body pain"],
+    "recommendedTests": ["MP ICT", "CBC"],
+    "recommendedDoctor": "General Physician"
+  },
+  {
+    "possibleDiseases": ["Urinary Tract Infection"],
+    "symptoms": ["burning urine", "lower abdominal pain", "frequent urination"],
+    "recommendedTests": ["Urine Routine", "Urine Culture"],
+    "recommendedDoctor": "Urologist"
+  },
+  {
+    "possibleDiseases": ["Diabetes"],
+    "symptoms": ["frequent urination", "excessive thirst", "blurred vision", "fatigue"],
+    "recommendedTests": ["Fasting Blood Sugar", "HbA1c"],
+    "recommendedDoctor": "Diabetologist"
+  },
+  {
+    "possibleDiseases": ["Anemia"],
+    "symptoms": ["fatigue", "weakness", "pale skin", "dizziness"],
+    "recommendedTests": ["Hemoglobin", "Iron Studies"],
+    "recommendedDoctor": "Hematologist"
+  },
+  {
+    "possibleDiseases": ["COVID-19"],
+    "symptoms": ["fever", "cough", "breathlessness", "loss of smell", "body pain"],
+    "recommendedTests": ["RT-PCR", "CBC", "CRP"],
+    "recommendedDoctor": "Pulmonologist"
+  },
+  {
+    "possibleDiseases": ["Thyroid Disorder"],
+    "symptoms": ["fatigue", "weight gain", "hair loss", "depression"],
+    "recommendedTests": ["TSH", "T3/T4"],
+    "recommendedDoctor": "Endocrinologist"
+  },
+  {
+    "possibleDiseases": ["Gastritis"],
+    "symptoms": ["stomach pain", "vomiting", "bloating", "burning sensation"],
+    "recommendedTests": ["H. Pylori Test", "Endoscopy (if severe)"],
+    "recommendedDoctor": "Gastroenterologist"
+  }
+]

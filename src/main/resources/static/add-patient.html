@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Patient</title>
+  <style>
+    body { font-family: Arial; margin: 30px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 200px; padding: 5px; }
+    button { margin-top: 15px; padding: 6px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Add New Patient</h1>
+
+  <form id="patientForm">
+    <label>Name:</label>
+    <input type="text" id="name" required />
+
+    <label>Age:</label>
+    <input type="number" id="age" required />
+
+    <label>Gender:</label>
+    <select id="gender">
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+
+    <label>Lab Test:</label>
+    <select id="labTestSelect" required></select>
+
+    <label>Result:</label>
+    <input type="text" id="result" required />
+
+    <button type="submit">Add Patient</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    // 🔹 Load available lab tests
+    async function loadLabTests() {
+      const res = await fetch("/api/labtests");
+      const tests = await res.json();
+      const select = document.getElementById("labTestSelect");
+      select.innerHTML = `<option value="">Select Test</option>`;
+      tests.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.testName} (₹${t.price})`;
+        select.appendChild(opt);
+      });
+    }
+
+    // 🔹 Submit new patient
+    document.getElementById("patientForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const labTestId = document.getElementById("labTestSelect").value;
+      if (!labTestId) {
+        alert("Please select a lab test.");
+        return;
+      }
+
+      const patient = {
+        name: document.getElementById("name").value.trim(),
+        age: parseInt(document.getElementById("age").value),
+        gender: document.getElementById("gender").value,
+        result: document.getElementById("result").value.trim(),
+        labTest: { id: parseInt(labTestId) }  // ✅ Correct relational structure
+      };
+
+      const res = await fetch("/api/patients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patient)
+      });
+
+      if (res.ok) {
+        document.getElementById("message").textContent = "✅ Patient added successfully!";
+        document.getElementById("patientForm").reset();
+      } else {
+        document.getElementById("message").textContent = "❌ Failed to add patient!";
+      }
+    });
+
+    loadLabTests();
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Patient</title>
+  <script>
+    let patientId;
+
+    async function loadPatient() {
+      const urlParams = new URLSearchParams(window.location.search);
+      patientId = urlParams.get('id');
+
+      const labResponse = await fetch('/api/labtests');
+      const labTests = await labResponse.json();
+      const labSelect = document.getElementById('labTest');
+      labTests.forEach(test => {
+        const option = document.createElement('option');
+        option.value = test.id;
+        option.textContent = `${test.testName} - ₹${test.price}`;
+        labSelect.appendChild(option);
+      });
+
+      const response = await fetch(`/api/patients/${patientId}`);
+      if (response.ok) {
+        const patient = await response.json();
+        document.getElementById('name').value = patient.name;
+        document.getElementById('age').value = patient.age;
+        document.getElementById('gender').value = patient.gender;
+        document.getElementById('result').value = patient.result;
+        if (patient.labTest && patient.labTest.id) {
+          labSelect.value = patient.labTest.id;
+        }
+      } else {
+        alert('Failed to load patient data');
+      }
+    }
+
+    async function updatePatient(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const age = document.getElementById('age').value;
+      const gender = document.getElementById('gender').value
+    }

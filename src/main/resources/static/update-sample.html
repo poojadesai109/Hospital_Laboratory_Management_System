@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Lab Sample</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+            max-width: 500px;
+            margin: auto;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #statusDisplay {
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .normal {
+            background-color: #c8e6c9;
+            color: #256029;
+        }
+        .abnormal {
+            background-color: #ffcdd2;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Update Sample Result</h2>
+
+    <label>Sample ID:</label>
+    <input id="sampleId" type="number">
+
+    <label>Result Value:</label>
+    <input id="resultValue" type="number">
+
+    <label>Remarks:</label>
+    <input id="remarks" type="text">
+
+    <button onclick="getSample()">Load Sample</button>
+    <button onclick="updateSample()">Update Sample</button>
+
+    <p id="statusDisplay"></p>
+    <p id="response"></p>
+
+    <script>
+        let lowerLimit = null;
+        let upperLimit = null;
+
+        // Load sample to get test limits
+        function getSample() {
+            let id = document.getElementById("sampleId").value;
+
+            fetch(`http://localhost:8080/api/samples/${id}`)
+                .then(res => res.json())
+                .then(sample => {
+                    document.getElementById("resultValue").value = sample.resultValue || "";
+                    document.getElementById("remarks").value = sample.remarks || "";
+
+                    lowerLimit = sample.labTest.lowerLimit;
+                    upperLimit = sample.labTest.upperLimit;
+
+                    showStatus(sample.resultValue);
+                })
+                .catch(() => {
+                    document.getElementById("response").innerText = "Sample not found!";
+                });
+        }
+
+        // Show colored status on screen
+        function showStatus(value) {
+            let box = document.getElementById("statusDisplay");
+
+            if (value === null || value === "" || isNaN(value)) {
+                box.style.display = "none";
+                return;
+            }
+
+            box.style.display = "block";
+
+            if (value < lowerLimit || value > upperLimit) {
+                box.innerText = "Abnormal";
+                box.className = "abnormal";
+            } else {
+                box.innerText = "Normal";
+                box.className = "normal";
+            }
+        }
+
+        // Update sample
+        function updateSample() {
+            let id = document.getElementById("sampleId").value;
+            let value = parseFloat(document.getElementById("resultValue").value);
+            let remarks = document.getElementById("remarks").value;
+
+            let payload = {
+                resultValue: value,
+                remarks: remarks
+            };
+
+            fetch(`http://localhost:8080/api/samples/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("response").innerText = "Updated Successfully!";
+                showStatus(value);
+            })
+            .catch(err => {
+                document.getElementById("response").innerText = "Error: " + err;
+            });
+        }
+    </script>
+
+</body>
+</html>

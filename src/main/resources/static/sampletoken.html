@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generate Sample Token</title>
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .container {
+      margin-top: 40px;
+      max-width: 700px;
+    }
+    .card {
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+    }
+    .btn-primary {
+      border-radius: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border-left: 5px solid #28a745;
+      border-radius: 10px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+
+      <h2 class="text-center mb-4 text-primary">🎟 Generate Sample Token</h2>
+
+      <!-- Form -->
+      <form id="tokenForm" class="row g-3">
+
+        <div class="col-md-12">
+          <label class="form-label">Patient ID</label>
+          <input type="number" id="patientId" class="form-control" placeholder="Enter patient ID" required>
+        </div>
+
+        <div class="col-md-12">
+          <label class="form-label">Test Names (comma separated)</label>
+          <input type="text" id="testNames" class="form-control" placeholder="E.g., Blood Test, ECG, MRI" required>
+        </div>
+
+        <div class="col-12 text-center mt-3">
+          <button type="submit" class="btn btn-primary">Generate Token</button>
+        </div>
+      </form>
+
+      <!-- Result -->
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+<script>
+document.getElementById("tokenForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const data = {
+    patientId: document.getElementById("patientId").value,
+    testNames: document.getElementById("testNames").value
+  };
+
+  const res = await fetch("http://localhost:8080/api/tokens/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  const token = await res.json();
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").innerHTML = `
+      <h5>✅ Token Generated Successfully!</h5>
+      <p><b>Token Number:</b> ${token.tokenNumber}</p>
+      <p><b>Patient ID:</b> ${token.patientId}</p>
+      <p><b>Tests:</b> ${token.testNames}</p>
+  `;
+});
+</script>
+
+</body>
+</html>

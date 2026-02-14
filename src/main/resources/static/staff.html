@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Management — City Care Hospital</title>
+
+  <!-- Roboto font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary:#1976d2;
+      --primary-700:#115293;
+      --surface:#ffffff;
+      --bg:#f4f6f9;
+      --muted:#667085;
+      --radius:12px;
+      --card-shadow: 0 6px 22px rgba(31,45,61,0.08);
+    }
+
+    html,body{
+      height:100%; 
+      margin:0; 
+      font-family:"Roboto",sans-serif; 
+      background:var(--bg); 
+      color:#233142;
+    }
+
+    /* APPBAR */
+    .appbar{
+      background:linear-gradient(90deg,#1976d2, #115293);
+      color:white;
+      padding:16px 24px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      position:sticky;
+      top:0;
+      z-index:20;
+      box-shadow:0 6px 18px rgba(25,118,210,0.2);
+    }
+    .logo{
+      background:rgba(255,255,255,0.12);
+      padding:10px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:28px auto;
+      padding:0 18px;
+    }
+
+    /* CARDS */
+    .card{
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:22px;
+      margin-bottom:26px;
+      box-shadow:var(--card-shadow);
+    }
+    .card h2{
+      margin:4px 0 10px;
+      font-weight:600;
+    }
+
+    /* FORM GRID */
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:14px 18px;
+    }
+    label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+      display:block;
+      font-weight:500;
+    }
+
+    .field{
+      width:100%;
+      padding:10px 12px;
+      background:white;
+      border-radius:10px;
+      border:1px solid rgba(16,24,40,0.08);
+      font-size:15px;
+      outline:none;
+      transition:0.12s ease;
+    }
+    .field:focus{
+      border-color:var(--primary);
+      box-shadow:0 4px 18px rgba(25,118,210,0.12);
+      transform:translateY(-1px);
+    }
+
+    /* BUTTONS */
+    .btn{
+      background:var(--primary);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      box-shadow:0 6px 18px rgba(25,118,210,0.15);
+      transition:0.12s ease;
+    }
+    .btn:hover{
+      background:var(--primary-700);
+      transform:translateY(-2px);
+    }
+
+    .btn.secondary{
+      background:#e8eefc;
+      color:var(--primary);
+      border:1px solid rgba(16,24,40,0.08);
+      box-shadow:none;
+    }
+
+    /* TABLE */
+    .table-wrap{
+      overflow:auto;
+      border-radius:12px;
+      background:var(--surface);
+      box-shadow:var(--card-shadow);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:780px;
+    }
+
+    thead th{
+      background:linear-gradient(90deg, var(--primary), var(--primary-700));
+      color:white;
+      padding:12px 14px;
+      text-align:left;
+      font-size:14px;
+      font-weight:600;
+      position:sticky;
+      top:0;
+    }
+
+    tbody td{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(16,24,40,0.05);
+      font-size:14px;
+    }
+
+    tbody tr:hover td{
+      background:#f7fbff;
+    }
+
+    /* action buttons */
+    .action-btn{
+      padding:7px 10px;
+      border-radius:8px;
+      font-weight:600;
+      border:none;
+      cursor:pointer;
+      margin-right:8px;
+      color:white;
+    }
+    .edit{ background:#2e7d32; }
+    .delete{ background:#d32f2f; }
+
+    @media(max-width:880px){
+      .form-grid{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- APPBAR -->
+  <div class="appbar">
+    <div class="logo">
+      <span class="material-icons">groups</span>
+    </div>
+    <div>
+      <h1 style="margin:0;">City Care Hospital</h1>
+      <div style="font-size:13px;opacity:0.9;">Staff Management</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- FORM CARD -->
+    <div class="card">
+      <h2>👩‍⚕️ Add / Edit Staff</h2>
+
+      <input type="hidden" id="staffId">
+
+      <div class="form-grid">
+
+        <div>
+          <label>Name</label>
+          <input class="field" id="staffName" type="text" placeholder="Enter staff name"/>
+        </div>
+
+        <div>
+          <label>Role</label>
+          <input class="field" id="staffRole" type="text" placeholder="Nurse, Technician..."/>
+        </div>
+
+        <div>
+          <label>Department</label>
+          <input class="field" id="staffDepartment" type="text" placeholder="Enter department"/>
+        </div>
+
+        <div>
+          <label>Shift</label>
+          <select class="field" id="staffShift">
+            <option>Morning</option>
+            <option>Evening</option>
+            <option>Night</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Contact</label>
+          <input class="field" id="staffContact" type="text" placeholder="Phone number"/>
+        </div>
+
+      </div>
+      
+      <div style="margin-top:18px; display:flex; gap:12px;">
+        <button class="btn" onclick="saveStaff()">
+          <span class="material-icons">save</span> Save Staff
+        </button>
+
+        <button class="btn secondary" onclick="clearForm()">
+          <span class="material-icons" style="color:var(--primary)">restart_alt</span> Reset
+        </button>
+      </div>
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <h2>All Staff Members</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Shift</th>
+              <th>Contact</th>
+              <th style="width:180px;">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/staff";
+
+async function loadStaff() {
+  const res = await fetch(apiUrl);
+  const data = await res.json();
+
+  const tableBody = document.getElementById("staffTableBody");
+  tableBody.innerHTML = "";
+
+  data.forEach(st => {
+    tableBody.innerHTML += `
+      <tr>
+        <td>${st.id}</td>
+        <td>${st.name}</td>
+        <td>${st.role}</td>
+        <td>${st.department}</td>
+        <td>${st.shift}</td>
+        <td>${st.contact}</td>
+        <td>
+          <button class="action-btn edit"
+            onclick="editStaff(${st.id}, '${st.name}','${st.role}','${st.department}','${st.shift}','${st.contact}')">
+            <span class="material-icons" style="font-size:16px;">edit</span>
+          </button>
+
+          <button class="action-btn delete" onclick="deleteStaff(${st.id})">
+            <span class="material-icons" style="font-size:16px;">delete</span>
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+async function saveStaff() {
+  const id = document.getElementById("staffId").value;
+
+  const staff = {
+    name: document.getElementById("staffName").value,
+    role: document.getElementById("staffRole").value,
+    department: document.getElementById("staffDepartment").value,
+    shift: document.getElementById("staffShift").value,
+    contact: document.getElementById("staffContact").value
+  };
+
+  const method = id ? "PUT" : "POST";
+  const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+  await fetch(url, {
+    method,
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(staff)
+  });
+
+  clearForm();
+  loadStaff();
+}
+
+function editStaff(id, name, role, dept, shift, contact) {
+  document.getElementById("staffId").value = id;
+  document.getElementById("staffName").value = name;
+  document.getElementById("staffRole").value = role;
+  document.getElementById("staffDepartment").value = dept;
+  document.getElementById("staffShift").value = shift;
+  document.getElementById("staffContact").value = contact;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteStaff(id){
+  if(confirm("Delete this staff?")){
+    await fetch(`${apiUrl}/${id}`,{ method:"DELETE" });
+    loadStaff();
+  }
+}
+
+function clearForm(){
+  document.getElementById("staffId").value="";
+  document.getElementById("staffName").value="";
+  document.getElementById("staffRole").value="";
+  document.getElementById("staffDepartment").value="";
+  document.getElementById("staffShift").value="Morning";
+  document.getElementById("staffContact").value="";
+}
+
+loadStaff();
+</script>
+
+</body>
+</html>

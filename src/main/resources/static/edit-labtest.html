@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Lab Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Edit Lab Test</h1>
+    <form id="editLabTestForm">
+        <input type="hidden" id="testId">
+
+        <label>Test Name:</label><br>
+        <input type="text" id="testName" required><br><br>
+
+        <label>Description:</label><br>
+        <textarea id="description" rows="4" required></textarea><br><br>
+
+        <label>Price (₹):</label><br>
+        <input type="number" id="price" step="0.01" required><br><br>
+
+        <button type="submit">Update Lab Test</button>
+    </form>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const testId = params.get('id');
+
+        async function loadLabTest() {
+            try {
+                const response = await fetch(`/api/labtests/${testId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load lab test data');
+                }
+
+                const test = await response.json();
+                document.getElementById('testId').value = test.id;
+                document.getElementById('testName').value = test.testName;
+                document.getElementById('description').value = test.description;
+                document.getElementById('price').value = test.price;
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        document.getElementById('editLabTestForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const updatedTest = {
+                testName: document.getElementById('testName').value,
+                description: document.getElementById('description').value,
+                price: parseFloat(document.getElementById('price').value)
+            };
+
+            const response = await fetch(`/api/labtests/${testId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedTest)
+            });
+
+            if (response.ok) {
+                alert('Lab test updated successfully!');
+                window.location.href = 'view-labtests.html';
+            } else {
+                alert('Failed to update lab test');
+            }
+        });
+
+        loadLabTest();
+    </script>
+</body>
+</html>

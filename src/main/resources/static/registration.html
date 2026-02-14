@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Simple Calculator</title>
+<style>
+body{font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+.calculator{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 8px #0002;width:320px;text-align:center}
+h1{background:#000;color:#fff;padding:10px;border-radius:8px;margin-bottom:30px}
+input,select,button{width:100%;margin:10px 0;padding:12px;border:1px solid #0001;border-radius:8px;font-size:16px;box-sizing:border-box}
+input:focus,select:focus,button:focus{outline:none;border-color:#07f;box-shadow:0 0 0 3px #268fff40}
+button{background:#07f;color:#fff;border:none;cursor:pointer;font-size:18px}
+button:hover,button:focus{box-shadow:0 0 0 2px #fff,0 0 0 4px #07f}
+#result{opacity:0;transform:translateY(-20px);transition:.5s;background:#afffe2;border:1px solid #ccc;border-radius:8px;padding:15px;margin-top:20px}
+#result.show{opacity:1;transform:translateY(0);cursor:not-allowed}
+#result.error{background:#ffdddd;border-color:red}
+#result.success{background:#6ef08d38;border-color:#47e56d}
+</style>
+</head>
+
+<body>
+<div class="calculator">
+<h1>Simple Calculator</h1>
+
+<input type="number" id="n1" placeholder="Enter first number" required>
+<input type="number" id="n2" placeholder="Enter second number" required>
+
+<select id="op">
+<option value="">Select Operation</option>
+<option value="sum">Sum</option>
+<option value="product">Product</option>
+<option value="difference">Difference</option>
+<option value="remainder">Remainder</option>
+<option value="quotient">Quotient</option>
+<option value="power">Power</option>
+<option value="sqrt">Square Root</option>
+<option value="square">Square</option>
+</select>
+
+<button onclick="calc()">Calculate</button>
+<div id="result"></div>
+</div>
+
+<script>
+function calc(){
+ let a=parseFloat(n1.value),b=parseFloat(n2.value),op=opSel.value,r,c="success";
+ if(isNaN(a)||isNaN(b)){r="Please enter valid numbers.";c="error";}
+ else{
+  switch(op){
+   case"sum":r=`Sum: ${a+b}`;break;
+   case"product":r=`Product: ${a*b}`;break;
+   case"difference":r=`Difference: ${a-b}`;break;
+   case"remainder":r=`Remainder: ${a%b}`;break;
+   case"quotient":r=b===0?"Cannot divide by zero":`Quotient: ${a/b}`;if(b===0)c="error";break;
+   case"power":r=`Power: ${a**b}`;break;
+   case"sqrt":r=(a<0||b<0)?"Square root not possible":`√${a}: ${Math.sqrt(a)} <br> √${b}: ${Math.sqrt(b)}`;if(a<0||b<0)c="error";break;
+   case"square":r=`Square of ${a}: ${a*a} <br> Square of ${b}: ${b*b}`;break;
+   default:r="Please select an operation.";c="error";
+ }}
+ result.innerHTML=r;
+ result.className=""; 
+ result.classList.add(c,"show");
+}
+const opSel=document.getElementById('op');
+</script>
+</body>
+</html>

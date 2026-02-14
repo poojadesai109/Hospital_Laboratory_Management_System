@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #003b73;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding-top: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .sidebar a:hover {
+            background: #005bb5;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            border-radius: 8px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .card:hover {
+            background: #e8f0ff;
+        }
+
+        .card i {
+            font-size: 40px;
+            color: #003b73;
+            margin-bottom: 10px;
+        }
+
+        .card h3 {
+            margin: 10px 0 0;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>City Care Hospital</h2>
+
+    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+    <a href="/patients"><i class="fa-solid fa-bed"></i> Patients</a>
+    <a href="/doctors"><i class="fa-solid fa-user-doctor"></i> Doctors</a>
+    <a href="/staff"><i class="fa-solid fa-user-nurse"></i> Staff</a>
+    <a href="/samples"><i class="fa-solid fa-vial"></i> Lab Samples</a>
+    <a href="/tests"><i class="fa-solid fa-flask"></i> Tests</a>
+    <a href="/token"><i class="fa-solid fa-ticket"></i> Token Generation</a>
+    <a href="/reports"><i class="fa-solid fa-file-pdf"></i> Reports</a>
+    <a href="/chatbot"><i class="fa-solid fa-robot"></i> Hospital Chatbot</a>
+</div>
+
+<div class="main-content">
+
+    <div class="top-bar">
+        <h2>Welcome to City Care Hospital Dashboard</h2>
+        <span><i class="fa-solid fa-user"></i> Admin</span>
+    </div>
+
+    <div class="grid">
+        <div class="card" onclick="location.href='/patients'">
+            <i class="fa-solid fa-bed"></i>
+            <h3>Manage Patients</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/doctors'">
+            <i class="fa-solid fa-user-doctor"></i>
+            <h3>Manage Doctors</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/staff'">
+            <i class="fa-solid fa-user-nurse"></i>
+            <h3>Manage Staff</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/samples'">
+            <i class="fa-solid fa-vial"></i>
+            <h3>Sample Collection</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/tests'">
+            <i class="fa-solid fa-flask"></i>
+            <h3>Tests & Lab</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/token'">
+            <i class="fa-solid fa-ticket"></i>
+            <h3>Generate Token</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/reports'">
+            <i class="fa-solid fa-file-pdf"></i>
+            <h3>Generate Report</h3>
+        </div>
+
+        <div class="card" onclick="location.href='/chatbot'">
+            <i class="fa-solid fa-robot"></i>
+            <h3>Chatbot Assistance</h3>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

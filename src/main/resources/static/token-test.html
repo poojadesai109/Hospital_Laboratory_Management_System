@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Token Generator Test</title>
+</head>
+<body>
+    <h2>Generate Sample Token</h2>
+
+    <label>Patient ID:</label><br>
+    <input id="pid" type="number"><br><br>
+
+    <label>Test Names (comma separated):</label><br>
+    <input id="tests" type="text" placeholder="CBC,Blood Sugar"><br><br>
+
+    <button onclick="generateToken()">Generate</button>
+
+    <pre id="result" style="margin-top:20px; background:#eee; padding:15px;"></pre>
+
+    <script>
+        function generateToken() {
+            const patientId = document.getElementById("pid").value;
+            const tests = document.getElementById("tests").value.split(",");
+
+            fetch("http://localhost:8080/sample-token/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    patientId: patientId,
+                    testNames: tests
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("result").textContent =
+                    JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById("result").textContent = "Error: " + err;
+            });
+        }
+    </script>
+</body>
+</html>

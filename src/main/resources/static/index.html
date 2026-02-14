@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>City Care Hospital — Dashboard</title>
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body { background:#f8f9fa; font-family: "Segoe UI", Tahoma, Arial; }
+    .card { border-radius:14px; transition: all .18s ease; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+    .header { background:#007bff; color:white; padding:20px; border-radius:10px; text-align:center; margin-bottom:28px; }
+    .btn-nav { width:100%; }
+    .footer { text-align:center; color:#6b7280; padding:14px; margin-top:28px; }
+
+    /* Chat widget */
+    #chatbot-icon {
+      position: fixed; right: 30px; bottom: 30px;
+      width:64px; height:64px; border-radius:50%;
+      background:#007bff; color:white; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; font-size:30px; z-index:9999; box-shadow: 0 8px 26px rgba(0,0,0,.18);
+    }
+
+    #chat-window {
+      position: fixed; right: 30px; bottom: 110px;
+      width: 360px; height: 520px; background: #fff;
+      border-radius:12px; display:none; flex-direction:column; overflow:hidden; z-index:9999;
+      box-shadow: 0 14px 40px rgba(0,0,0,.18);
+    }
+
+    #chat-header { background:#007bff; color:white; padding:12px; text-align:center; font-weight:600; }
+    #chat-body { flex:1; padding:12px; overflow:auto; background:#f7f9fc; }
+    #chat-input-area { display:flex; gap:8px; padding:10px; border-top:1px solid #eee; }
+    #chat-input { flex:1; padding:8px 10px; border-radius:8px; border:1px solid #d6d9de; }
+    #send-btn { background:#007bff; color:white; border:none; padding:8px 10px; border-radius:8px; cursor:pointer; }
+    .msg-user { text-align:right; margin:10px 0; }
+    .msg-bot { text-align:left; margin:10px 0; }
+    .bubble-user { display:inline-block; padding:8px 10px; background:#007bff; color:white; border-radius:10px; max-width:86%; word-wrap:break-word; }
+    .bubble-bot { display:inline-block; padding:8px 10px; background:#eef0f3; color:#111; border-radius:10px; max-width:86%; word-wrap:break-word; }
+
+    .small-muted { font-size:12px; color:#6b7280; }
+
+    /* responsive */
+    @media (max-width: 480px) {
+      #chat-window { width: 92%; right: 4%; bottom: 100px; height: 420px; }
+      #chatbot-icon { right: 20px; bottom: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Chatbot icon -->
+  <div id="chatbot-icon" title="Chat with AI Assistant">💬</div>
+
+  <!-- Chat window -->
+  <div id="chat-window" role="dialog" aria-label="AI Health Assistant">
+    <div id="chat-header">City Care Hospital — AI Health Assistant</div>
+    <div id="chat-body">
+      <div class="msg-bot"><span class="bubble-bot"><strong>Hi!</strong> What symptoms are you feeling today? (e.g. "fever and body pain")</span></div>
+      <div class="small-muted" style="margin-top:8px;">Tip: the assistant suggests tests, recommends a doctor and can generate an appointment PDF.</div>
+    </div>
+
+    <div id="chat-input-area">
+      <input id="chat-input" placeholder="Type symptoms or ask something..." aria-label="chat input" />
+      <button id="send-btn" aria-label="send">Send</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="container mt-4">
+    <div class="header">
+      <h2>🏥 City Care Hospital — Lab Management</h2>
+      <p>Welcome — use the quick links or the AI assistant (bottom-right) to help patients</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>👤 Patients</h5>
+          <p class="mb-2">Manage patient records</p>
+          <a href="patients.html" class="btn btn-primary btn-nav">Open</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>🧑‍⚕️ Doctors</h5>
+          <p class="mb-2">Manage doctors & specialization</p>
+          <a href="doctors.html" class="btn btn-success btn-nav">Open</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>🧪 Lab Tests</h5>
+          <p class="mb-2">Add & update tests</p>
+          <a href="labtests.html" class="btn btn-info btn-nav">Open</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>👷 Staff</h5>
+          <p class="mb-2">Manage staff & shifts</p>
+          <a href="staff.html" class="btn btn-warning btn-nav">Open</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>🧍 Samples</h5>
+          <p class="mb-2">Sample collection & reports</p>
+          <a href="sample.html" class="btn btn-secondary btn-nav">Open</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>🔢 Tokens</h5>
+          <p class="mb-2">Issue tokens & history</p>
+          <a href="sampletoken.html" class="btn btn-dark btn-nav">Generate</a>
+          <a href="token-history.html" class="btn btn-outline-dark btn-nav mt-2">History</a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card p-3 text-center">
+          <h5>📄 Reports</h5>
+          <p class="mb-2">Generate full hospital report</p>
+          <a href="report.html" class="btn btn-danger btn-nav">Open</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-5">
+      <div class="col-md-6 offset-md-3">
+        <div class="card p-4 text-center">
+          <h5>📈 System Summary</h5>
+          <div id="summary" class="mt-3"><p>Loading summary...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">&copy; 2025 City Care Hospital — Developed by Meghana Gowda</div>
+  </div>
+
+  <!-- Chatbot logic & PDF creator -->
+  <script>
+    (function () {
+      const { jsPDF } = window.jspdf; // jsPDF lib global
+      const chatbotIcon = document.getElementById('chatbot-icon');
+      const chatWindow = document.getElementById('chat-window');
+      const chatBody = document.getElementById('chat-body');
+      const chatInput = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('send-btn');
+
+      // Toggle chat
+      chatbotIcon.addEventListener('click', () => {
+        chatWindow.style.display = (chatWindow.style.display === 'flex') ? 'none' : 'flex';
+        if (chatWindow.style.display === 'flex') chatInput.focus();
+      });
+
+      // helpers
+      function appendBot(html) {
+        const div = document.createElement('div');
+        div.className = 'msg-bot';
+        div.innerHTML = `<span class="bubble-bot">${html}</span>`;
+        chatBody.appendChild(div);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+      function appendUser(text) {
+        const div = document.createElement('div');
+        div.className = 'msg-user';
+        div.innerHTML = `<span class="bubble-user">${escapeHtml(text)}</span>`;
+        chatBody.appendChild(div);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+      function escapeHtml(s) {
+        if (!s) return '';
+        return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+      }
+      const doctorTimings = {
+        "General Physician": "Mon–Sat, 9 AM – 1 PM & 4 PM – 7 PM",
+        "Cardiologist": "Mon–Fri, 10 AM – 2 PM",
+        "Endocrinologist": "Tue–Sat, 11 AM – 3 PM",
+        "Neurologist": "Mon–Thu, 2 PM – 6 PM"
+      };
+
+      // A small rule-based knowledge base for fast recommendations
+      function analyzeSymptoms(text) {
+        const t = text.toLowerCase();
+        let tests = [], doctor = 'General Physician';
+
+        if (t.includes('fever') || t.includes('cold') || t.includes('cough')) {
+          tests = ['CBC', 'CRP', 'Chest X-ray (if cough)'];
+          doctor = 'General Physician';
+        } else if (t.includes('chest pain') || t.includes('breath')) {
+          tests = ['ECG', 'Troponin', 'Chest X-ray'];
+          doctor = 'Cardiologist';
+        } else if (t.includes('tired') || t.includes('fatigue') || t.includes('weak')) {
+          tests = ['Hemoglobin', 'TSH', 'Vitamin D'];
+          doctor = 'General Physician';
+        } else if (t.includes('diabetes') || t.includes('sugar') || t.includes('polyuria')) {
+          tests = ['Fasting Blood Sugar', 'HbA1c'];
+          doctor = 'Endocrinologist';
+        } else if (t.includes('headache') && t.includes('stiff')) {
+          tests = ['CBC', 'MRI (if severe)'];
+          doctor = 'Neurologist';
+        } else {
+          tests = ['CBC', 'Basic Health Panel'];
+          doctor = 'General Physician';
+        }
+        return { tests, doctor };
+      }
+
+      // state
+      let lastRecommendation = { tests: [], doctor: '', patientName: '' };
+
+      // Appointment generation
+      function createAppointmentPDF(opts = {}) {
+        const orderId = 'APT-' + (Math.floor(Math.random()*900000)+10000);
+        const now = new Date();
+        const dateText = opts.date ? new Date(opts.date).toLocaleDateString() : now.toLocaleDateString();
+        const timeText = opts.time ? opts.time : now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const testsText = lastRecommendation.tests.length ? lastRecommendation.tests.join(', ') : '—';
+        const doctorText = lastRecommendation.doctor || 'General Physician';
+        const patientText = (opts.patient || lastRecommendation.patientName) || 'Self / Walk-in';
+
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const left = 40; let y = 56;
+
+        doc.setFontSize(18); doc.setFont('helvetica','bold');
+        doc.text('City Care Hospital', 300, y, { align: 'center' }); y += 24;
+        doc.setFontSize(12); doc.setFont('helvetica','normal');
+        doc.text('Appointment Order / Lab Booking', 300, y, { align: 'center' }); y += 28;
+        doc.setLineWidth(0.5); doc.line(left, y, 555, y); y += 18;
+
+        doc.setFontSize(11); doc.setFont('helvetica','normal');
+        doc.text(`Order ID: ${orderId}`, left, y);
+        doc.text(`Generated: ${now.toLocaleString()}`, 360, y); y += 18;
+
+        doc.text(`Patient: ${patientText}`, left, y);
+        doc.text(`Doctor: ${doctorText}`, 360, y); y += 18;
+
+        doc.text(`Appointment Date: ${dateText}`, left, y);
+        doc.text(`Appointment Time: ${timeText}`, 360, y); y += 26;
+
+        doc.setFont('helvetica','bold'); doc.text('Recommended Tests:', left, y); y += 16;
+        doc.setFont('helvetica','normal');
+        (lastRecommendation.tests.length? lastRecommendation.tests : ['CBC']).forEach((tst,i) => {
+          doc.text(`${i+1}. ${tst}`, left+8, y); y += 16;
+        });
+
+        y += 12; doc.setLineWidth(0.4); doc.line(left, y, 555, y); y += 18;
+        doc.setFontSize(10); doc.text('Notes:', left, y); y += 14;
+        doc.text('• Please carry ID and previous reports (if any).', left+6, y); y+=14;
+        doc.text('• Arrive 15 minutes before scheduled time.', left+6, y); y+=24;
+        doc.setFont('helvetica','bold'); doc.text('Contact:', left, y);
+        doc.setFont('helvetica','normal'); doc.text('City Care Hospital — Reception: +91-XXXXXXXXXX', left+80, y);
+
+        const pdfBlob = doc.output('blob');
+
+        // offer PDF in chat
+        appendBot(`<b>Appointment Order Generated</b><br>Order ID: <b>${orderId}</b><br>
+          <div style="margin-top:8px;">
+            <button id="__dl_pdf" style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Download PDF</button>
+            <button id="__open_pdf" style="margin-left:8px;background:#28a745;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Open in new tab</button>
+          </div>`);
+
+        setTimeout(() => {
+          const dl = document.getElementById('__dl_pdf');
+          const openBtn = document.getElementById('__open_pdf');
+          dl.onclick = () => {
+            const url = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a'); a.href = url; a.download = `Appointment_${orderId}.pdf`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          };
+          openBtn.onclick = () => {
+            const url = URL.createObjectURL(pdfBlob); window.open(url, '_blank');
+          };
+        }, 40);
+      }
+
+      // UI flow when user sends message
+      function processUserMessage(text) {
+        appendUser(text);
+        appendBot('Let me check...');
+
+        setTimeout(() => {
+          const rec = analyzeSymptoms(text);
+          lastRecommendation.tests = rec.tests;
+          lastRecommendation.doctor = rec.doctor;
+
+          const timing = doctorTimings[rec.doctor] || "Timing not available";
+
+appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}</b>.<br>
+  Suggested doctor: <b>${rec.doctor}</b>.<br>
+  Availability: <b>${timing}</b><br><br>
+
+            Would you like to generate an <b>Appointment Order</b> now?
+            <div style="margin-top:8px;">
+              <button id="__yes_btn" style="background:#28a745;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-right:6px">Yes</button>
+              <button id="__no_btn" style="background:#dc3545;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">No</button>
+              <button id="__book_btn" style="margin-left:8px;background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Book Appointment</button>
+            </div>`);
+
+          setTimeout(() => {
+            const yes = document.getElementById('__yes_btn');
+            const no = document.getElementById('__no_btn');
+            const book = document.getElementById('__book_btn');
+            if (yes) yes.onclick = () => { createAppointmentPDF(); };
+            if (no) no.onclick = () => { appendBot('Okay — if you need anything else, I am here.'); };
+            if (book) book.onclick = () => { openBookingForm(); };
+          }, 40);
+        }, 500);
+      }
+
+      function openBookingForm() {
+        appendBot(`<div>
+            <div style="margin-bottom:6px">Please provide patient name:</div>
+            <input id="__patient_name" placeholder="Patient name" style="padding:6px;border-radius:6px;border:1px solid #ccc;width:100%;box-sizing:border-box;margin-bottom:8px" />
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <input id="__appt_date" type="date" style="padding:6px;border-radius:6px;border:1px solid #ccc;flex:1" />
+              <input id="__appt_time" type="time" style="padding:6px;border-radius:6px;border:1px solid #ccc;flex:1" />
+            </div>
+            <div style="margin-top:8px;">
+              <button id="__confirm_appt" style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Confirm & Generate PDF</button>
+            </div>
+          </div>`);
+
+        setTimeout(() => {
+          const btn = document.getElementById('__confirm_appt');
+          if (!btn) return;
+          btn.onclick = () => {
+            const pname = document.getElementById('__patient_name').value.trim() || 'Unknown';
+            const pdate = document.getElementById('__appt_date').value;
+            const ptime = document.getElementById('__appt_time').value;
+            lastRecommendation.patientName = pname;
+            createAppointmentPDF({ patient: pname, date: pdate, time: ptime });
+          };
+        }, 40);
+      }
+
+      // event listeners
+      sendBtn.addEventListener('click', () => {
+        const txt = chatInput.value.trim();
+        if (!txt) return;
+        processUserMessage(txt);
+        chatInput.value = '';
+      });
+
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendBtn.click(); }
+      });
+
+      // summary counts
+      async function loadSummary() {
+        try {
+          const [patients, tests, samples] = await Promise.all([
+            fetch('/api/patients').then(r => r.ok ? r.json() : []).catch(()=>[]),
+            fetch('/api/labtests').then(r => r.ok ? r.json() : []).catch(()=>[]),
+            fetch('/api/samples').then(r => r.ok ? r.json() : []).catch(()=>[])
+          ]);
+          document.getElementById('summary').innerHTML = `
+            <p><strong>Total Patients:</strong> ${patients.length}</p>
+            <p><strong>Total Tests:</strong> ${tests.length}</p>
+            <p><strong>Total Samples:</strong> ${samples.length}</p>
+          `;
+        } catch (err) {
+          document.getElementById('summary').innerHTML = '<p>Failed to load summary</p>';
+        }
+      }
+      loadSummary();
+
+      // expose for debugging
+      window.__citycare = { analyzeSymptoms, createAppointmentPDF };
+    })();
+  </script>
+</body>
+</html>

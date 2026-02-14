@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Management — City Care Hospital</title>
+
+  <!-- Roboto font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary:#1976d2;
+      --primary-700:#115293;
+      --surface:#ffffff;
+      --bg:#f4f6f9;
+      --muted:#667085;
+      --radius:12px;
+      --card-shadow: 0 6px 22px rgba(31,45,61,0.08);
+    }
+
+    html,body{height:100%; margin:0; font-family:"Roboto",sans-serif; background:var(--bg); color:#233142;}
+
+    .appbar{
+      background:linear-gradient(90deg, #1976d2 0%, #115293 100%);
+      color: white;
+      padding: 16px 24px;
+      box-shadow:0 6px 18px rgba(25,118,210,0.12);
+      display:flex;
+      align-items:center;
+      gap:14px;
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .appbar .logo{
+      background:rgba(255,255,255,0.12);
+      padding:10px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .appbar h1{margin:0; font-size:20px; font-weight:600;}
+
+    .container{max-width:1100px; margin:28px auto; padding:0 18px;}
+
+    .card{
+      background:var(--surface);
+      border-radius:var(--radius);
+      box-shadow:var(--card-shadow);
+      padding:22px;
+      margin-bottom:26px;
+    }
+    .card h2{margin:4px 0 12px; font-weight:600;}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:14px 18px;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:500;
+    }
+
+    .field{
+      display:block;
+      background:#fff;
+      border-radius:10px;
+      padding:10px 12px;
+      border:1px solid rgba(16,24,40,0.08);
+      font-size:15px;
+      outline:none;
+      transition:border .12s, box-shadow .12s, transform .06s;
+    }
+    .field:focus{
+      border-color:var(--primary);
+      box-shadow:0 4px 18px rgba(25,118,210,0.12);
+      transform:translateY(-1px);
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:var(--primary);
+      color:white;
+      font-weight:600;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(25,118,210,0.12);
+      transition:transform .08s, box-shadow .12s;
+    }
+    .btn:hover{
+      transform:translateY(-2px);
+      background:var(--primary-700);
+    }
+
+    .btn.secondary{
+      background:#e8eefc;
+      color:var(--primary);
+      border:1px solid rgba(16,24,40,0.04);
+      box-shadow:none;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border-radius:12px;
+      box-shadow:var(--card-shadow);
+      background:var(--surface);
+    }
+    table{width:100%; border-collapse:collapse; min-width:780px;}
+    thead th{
+      background:linear-gradient(90deg, var(--primary), var(--primary-700));
+      color:white;
+      padding:12px 14px;
+      text-align:left;
+      font-size:14px;
+      font-weight:600;
+      position:sticky;
+      top:0;
+    }
+    tbody td{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(16,24,40,0.05);
+      font-size:14px;
+    }
+    tbody tr:hover td{background:#f7fbff;}
+    tbody tr:nth-child(odd) td{background:#fff;}
+
+    .action-btn{
+      border-radius:8px;
+      padding:7px 10px;
+      font-weight:600;
+      cursor:pointer;
+      border:none;
+      margin-right:8px;
+      color:white;
+    }
+    .edit{background:#2e7d32;}
+    .delete{background:#d32f2f;}
+
+    @media(max-width:880px){
+      .form-grid{grid-template-columns:1fr;}
+      tbody td{font-size:13px;}
+      thead th{font-size:13px;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- APPBAR -->
+  <div class="appbar">
+    <div class="logo">
+      <span class="material-icons" style="font-size:22px;color:white;">medical_services</span>
+    </div>
+    <div>
+      <h1>City Care Hospital</h1>
+      <div style="font-size:13px; opacity:0.9;">Doctor Management</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- FORM CARD -->
+    <div class="card">
+      <h2>👨‍⚕️ Add / Edit Doctor</h2>
+
+      <input type="hidden" id="doctorId">
+
+      <div class="form-grid">
+
+        <div>
+          <label>Name</label>
+          <input class="field" id="doctorName" type="text" placeholder="Enter doctor's name">
+        </div>
+
+        <div>
+          <label>Specialization</label>
+          <input class="field" id="doctorSpecialization" type="text" placeholder="e.g., Cardiology">
+        </div>
+
+        <div>
+          <label>Contact</label>
+          <input class="field" id="doctorContact" type="text" placeholder="Phone number">
+        </div>
+
+        <div>
+          <label>Email</label>
+          <input class="field" id="doctorEmail" type="email" placeholder="doctor@example.com">
+        </div>
+
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:12px; align-items:center;">
+        <button class="btn" onclick="saveDoctor()">
+          <span class="material-icons" style="font-size:18px;">save</span> Save Doctor
+        </button>
+
+        <button class="btn secondary" onclick="clearForm()">
+          <span class="material-icons" style="font-size:18px;color:var(--primary)">restart_alt</span> Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <h2>All Doctors</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">ID</th>
+              <th>Name</th>
+              <th>Specialization</th>
+              <th>Contact</th>
+              <th>Email</th>
+              <th style="width:180px;">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="doctorTableBody"></tbody>
+
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/doctors";
+
+async function loadDoctors() {
+  const res = await fetch(apiUrl);
+  const data = await res.json();
+  const tableBody = document.getElementById("doctorTableBody");
+  tableBody.innerHTML = "";
+
+  data.forEach(doc => {
+    tableBody.innerHTML += `
+      <tr>
+        <td>${doc.id}</td>
+        <td>${doc.name}</td>
+        <td>${doc.specialization}</td>
+        <td>${doc.contact}</td>
+        <td>${doc.email}</td>
+        <td>
+          <button class="action-btn edit"
+            onclick="editDoctor(${doc.id}, '${doc.name}', '${doc.specialization}', '${doc.contact}', '${doc.email}')">
+            <span class="material-icons" style="font-size:16px;">edit</span>
+          </button>
+          <button class="action-btn delete" onclick="deleteDoctor(${doc.id})">
+            <span class="material-icons" style="font-size:16px;">delete</span>
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+async function saveDoctor() {
+  const id = document.getElementById("doctorId").value;
+
+  const doctor = {
+    name: document.getElementById("doctorName").value,
+    specialization: document.getElementById("doctorSpecialization").value,
+    contact: document.getElementById("doctorContact").value,
+    email: document.getElementById("doctorEmail").value
+  };
+
+  const method = id ? "PUT" : "POST";
+  const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+  await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(doctor)
+  });
+
+  clearForm();
+  loadDoctors();
+}
+
+function editDoctor(id, name, specialization, contact, email) {
+  document.getElementById("doctorId").value = id;
+  document.getElementById("doctorName").value = name;
+  document.getElementById("doctorSpecialization").value = specialization;
+  document.getElementById("doctorContact").value = contact;
+  document.getElementById("doctorEmail").value = email;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteDoctor(id) {
+  if (!confirm("Are you sure you want to delete this doctor?")) return;
+  await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+  loadDoctors();
+}
+
+function clearForm() {
+  document.getElementById("doctorId").value = "";
+  document.getElementById("doctorName").value = "";
+  document.getElementById("doctorSpecialization").value = "";
+  document.getElementById("doctorContact").value = "";
+  document.getElementById("doctorEmail").value = "";
+}
+
+loadDoctors();
+</script>
+
+</body>
+</html>
