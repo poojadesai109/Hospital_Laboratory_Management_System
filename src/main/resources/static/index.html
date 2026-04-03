@@ -146,7 +146,7 @@
       </div>
     </div>
 
-    <div class="footer">&copy; 2025 City Care Hospital — Developed by Meghana Gowda</div>
+    <div class="footer">&copy; 2025 City Care Hospital — Developed by Pooja Desai</div>
   </div>
 
   <!-- Chatbot logic & PDF creator -->
@@ -229,8 +229,7 @@
         const timeText = opts.time ? opts.time : now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         const testsText = lastRecommendation.tests.length ? lastRecommendation.tests.join(', ') : '—';
         const doctorText = lastRecommendation.doctor || 'General Physician';
-        const patientText = (opts.patient || lastRecommendation.patientName) || 'Self / Walk-in';
-
+        const patientText = opts.patient ? opts.patient : 'Self / Walk-in';
         const doc = new jsPDF({ unit: 'pt', format: 'a4' });
         const left = 40; let y = 56;
 
@@ -266,24 +265,22 @@
         const pdfBlob = doc.output('blob');
 
         // offer PDF in chat
-        appendBot(`<b>Appointment Order Generated</b><br>Order ID: <b>${orderId}</b><br>
-          <div style="margin-top:8px;">
-            <button id="__dl_pdf" style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Download PDF</button>
-            <button id="__open_pdf" style="margin-left:8px;background:#28a745;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Open in new tab</button>
-          </div>`);
+        const url = URL.createObjectURL(pdfBlob);
+        appendBot(`
+          <b>Appointment Order Generated</b><br>
+          Order ID: <b>${orderId}</b><br><br>
 
-        setTimeout(() => {
-          const dl = document.getElementById('__dl_pdf');
-          const openBtn = document.getElementById('__open_pdf');
-          dl.onclick = () => {
-            const url = URL.createObjectURL(pdfBlob);
-            const a = document.createElement('a'); a.href = url; a.download = `Appointment_${orderId}.pdf`;
-            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-          };
-          openBtn.onclick = () => {
-            const url = URL.createObjectURL(pdfBlob); window.open(url, '_blank');
-          };
-        }, 40);
+          <button id="__dl_pdf" data-url="${url}" data-filename="Appointment_${orderId}.pdf"
+            style="padding:6px 10px; background:#007bff; color:#fff; border:none; border-radius:6px; cursor:pointer;">
+            Download PDF
+          </button>
+
+          <button id="__open_pdf" data-url="${url}"
+            style="margin-left:8px; padding:6px 10px; background:#28a745; color:#fff; border:none; border-radius:6px; cursor:pointer;">
+            Open in new tab
+          </button>
+        `);
+        lastRecommendation = { tests: [], doctor: '', patientName: '' };
       }
 
       // UI flow when user sends message
@@ -293,33 +290,29 @@
 
         setTimeout(() => {
           const rec = analyzeSymptoms(text);
-          lastRecommendation.tests = rec.tests;
-          lastRecommendation.doctor = rec.doctor;
 
-          const timing = doctorTimings[rec.doctor] || "Timing not available";
+          // ✅ ALWAYS create fresh object (VERY IMPORTANT)
+          lastRecommendation = {
+          tests: rec.tests,
+          doctor: rec.doctor,
+          patientName: ''
+      };
 
-appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}</b>.<br>
-  Suggested doctor: <b>${rec.doctor}</b>.<br>
-  Availability: <b>${timing}</b><br><br>
+      const timing = doctorTimings[rec.doctor] || "Timing not available";
 
-            Would you like to generate an <b>Appointment Order</b> now?
-            <div style="margin-top:8px;">
-              <button id="__yes_btn" style="background:#28a745;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-right:6px">Yes</button>
-              <button id="__no_btn" style="background:#dc3545;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">No</button>
-              <button id="__book_btn" style="margin-left:8px;background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Book Appointment</button>
-            </div>`);
+      appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}</b>.<br>
+        Suggested doctor: <b>${rec.doctor}</b>.<br>
+        Availability: <b>${timing}</b><br><br>
 
-          setTimeout(() => {
-            const yes = document.getElementById('__yes_btn');
-            const no = document.getElementById('__no_btn');
-            const book = document.getElementById('__book_btn');
-            if (yes) yes.onclick = () => { createAppointmentPDF(); };
-            if (no) no.onclick = () => { appendBot('Okay — if you need anything else, I am here.'); };
-            if (book) book.onclick = () => { openBookingForm(); };
-          }, 40);
-        }, 500);
-      }
+        Would you like to generate an <b>Appointment Order</b> now?
+        <div style="margin-top:8px;">
+          <button id="__yes_btn" style="background:#28a745;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-right:6px">Yes</button>
+          <button id="__no_btn" style="background:#dc3545;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">No</button>
+          <button id="__book_btn" style="margin-left:8px;background:#007bff;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Book Appointment</button>
+        </div>`);
 
+      }, 500);
+    }
       function openBookingForm() {
         appendBot(`<div>
             <div style="margin-bottom:6px">Please provide patient name:</div>
@@ -333,17 +326,6 @@ appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}
             </div>
           </div>`);
 
-        setTimeout(() => {
-          const btn = document.getElementById('__confirm_appt');
-          if (!btn) return;
-          btn.onclick = () => {
-            const pname = document.getElementById('__patient_name').value.trim() || 'Unknown';
-            const pdate = document.getElementById('__appt_date').value;
-            const ptime = document.getElementById('__appt_time').value;
-            lastRecommendation.patientName = pname;
-            createAppointmentPDF({ patient: pname, date: pdate, time: ptime });
-          };
-        }, 40);
       }
 
       // event listeners
@@ -357,25 +339,72 @@ appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}
       chatInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendBtn.click(); }
       });
+      chatBody.addEventListener('click', (e) => {
+        const target = e.target;
+
+        if (target.id === '__yes_btn') {
+          createAppointmentPDF({ patient: 'Self / Walk-in' });
+
+        }
+
+        if (target.id === '__no_btn') {
+          appendBot('Okay — if you need anything else, I am here.');
+        }
+
+        if (target.id === '__book_btn') {
+          openBookingForm();
+        }
+        if (target.id === '__dl_pdf') {
+          const url = target.getAttribute('data-url');
+          const filename = target.getAttribute('data-filename');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+
+        if (target.id === '__open_pdf') {
+          const url = target.getAttribute('data-url');
+          window.open(url, '_blank');
+        }
+        if (target.id === '__confirm_appt') {
+          const pname = document.getElementById('__patient_name').value.trim() || 'Unknown';
+          const pdate = document.getElementById('__appt_date').value;
+          const ptime = document.getElementById('__appt_time').value;
+          lastRecommendation.patientName = pname;
+
+          createAppointmentPDF({ patient: pname, date: pdate, time: ptime });
+        }
+
+      });
 
       // summary counts
       async function loadSummary() {
         try {
-          const [patients, tests, samples] = await Promise.all([
-            fetch('/api/patients').then(r => r.ok ? r.json() : []).catch(()=>[]),
-            fetch('/api/labtests').then(r => r.ok ? r.json() : []).catch(()=>[]),
-            fetch('/api/samples').then(r => r.ok ? r.json() : []).catch(()=>[])
+          const [patientsRes, testsRes, samplesRes] = await Promise.all([
+          fetch('/api/patients'),
+          fetch('/api/labtests'),
+          fetch('/api/samples')
           ]);
+
+          const patients = await patientsRes.json();
+          const tests = await testsRes.json();
+          const samples = await samplesRes.json();
+
           document.getElementById('summary').innerHTML = `
-            <p><strong>Total Patients:</strong> ${patients.length}</p>
-            <p><strong>Total Tests:</strong> ${tests.length}</p>
-            <p><strong>Total Samples:</strong> ${samples.length}</p>
-          `;
+          <p>Total Patients: ${patients.length}</p>
+          <p>Total Tests: ${tests.length}</p>
+          <p>Total Samples: ${samples.length}</p>
+          `     ;
         } catch (err) {
+          console.error(err);
           document.getElementById('summary').innerHTML = '<p>Failed to load summary</p>';
         }
       }
       loadSummary();
+      setInterval(loadSummary, 5000);
 
       // expose for debugging
       window.__citycare = { analyzeSymptoms, createAppointmentPDF };
@@ -383,3 +412,4 @@ appendBot(`Based on your symptoms, recommended tests: <b>${rec.tests.join(', ')}
   </script>
 </body>
 </html>
+

@@ -31,7 +31,6 @@ public class LabTestController {
         return ResponseEntity.ok(repo.findAll());
     }
 
-    // GET BY ID — simple Optional check to avoid generics mismatch
     @GetMapping("/{id}")
     public ResponseEntity<?> getTest(@PathVariable Long id) {
         Optional<LabTest> opt = repo.findById(id);
@@ -42,7 +41,6 @@ public class LabTestController {
         }
     }
 
-    // UPDATE — use Optional, return ResponseEntity with consistent types
     @PutMapping("/{id}")
     public ResponseEntity<?> updateTest(@PathVariable Long id, @RequestBody LabTest updated) {
         Optional<LabTest> opt = repo.findById(id);

@@ -305,5 +305,21 @@ async function saveTest() {
 
 function editTest(id, name, desc, cost) {
   document.getElementById("testId").value = id;
-  document.getElementBy
+  document.getElementById("testName").value = name;
+  document.getElementById("description").value = desc;
+  document.getElementById("cost").value = cost;
 }
+function clearForm() {
+  document.getElementById("testId").value = "";
+  document.getElementById("testName").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("cost").value = "";
+}
+function deleteTest(id) {
+  fetch(`${api}/${id}`, {
+    method: "DELETE"
+  })
+  .then(() => fetchTests());
+}
+fetchTests();
+</script>

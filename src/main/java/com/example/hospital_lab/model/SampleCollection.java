@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "sample_collection")
 public class SampleCollection {
 
     @Id
@@ -19,13 +20,17 @@ public class SampleCollection {
 
     @ManyToOne
     @JoinColumn(name = "patient_id")
-    @JsonIgnoreProperties("samples")   // 🔥 prevents infinite JSON loop
+    @JsonIgnoreProperties("samples")   // prevents infinite JSON loop
     private Patient patient;
 
     @ManyToOne
     @JoinColumn(name = "lab_test_id")
-    @JsonIgnoreProperties("samples")   // 🔥 prevents infinite JSON loop
+    @JsonIgnoreProperties("samples")   // prevents infinite JSON loop
     private LabTest labTest;
+
+    // ---- Constructors ----
+    public SampleCollection() {
+    }
 
     // ---- GETTERS / SETTERS ----
 
